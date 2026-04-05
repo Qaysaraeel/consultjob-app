@@ -8,14 +8,18 @@ export interface AuthUser {
   // akun
   email: string;
   passwordHash: string;
-  // data pribadi
-  firstName: string;
-  lastName: string;
+  // data pribadi (jobseeker) atau perusahaan (company)
+  firstName: string; // untuk jobseeker, atau nama perusahaan untuk company
+  lastName: string;  // untuk jobseeker, kosong untuk company
   phone: string;
   address: string;
   city: string;
   postalCode: string;
   createdAt: number;
+  // khusus company
+  website?: string;
+  description?: string;
+  industry?: string;
 }
 
 // Simpel hash — bukan untuk produksi, cukup untuk local storage
@@ -41,18 +45,57 @@ const getAccounts = async (): Promise<AuthUser[]> => {
 const saveAccounts = (accounts: AuthUser[]) =>
   AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 
-// ── Register ────────────────────────────────────────────────────────────────
+// ── Sample Data ─────────────────────────────────────────────────────────────
+
+export const createSampleCompanyAccount = async () => {
+  const accounts = await getAccounts();
+
+  // Check if sample company already exists
+  const sampleExists = accounts.find(acc => acc.email === 'company@consultjob.com');
+  if (sampleExists) {
+    console.log('Sample company account already exists');
+    return;
+  }
+
+  const sampleCompany: AuthUser = {
+    id: 'sample-company-001',
+    role: 'company',
+    email: 'company@consultjob.com',
+    passwordHash: simpleHash('company123'),
+    firstName: 'PT Teknologi Maju',
+    lastName: '',
+    phone: '+62 812 3456 7890',
+    address: 'Jl. Sudirman No. 1',
+    city: 'Jakarta',
+    postalCode: '12345',
+    createdAt: Date.now(),
+    website: 'https://teknologimaju.com',
+    description: 'Perusahaan teknologi terkemuka yang berfokus pada pengembangan solusi digital inovatif untuk berbagai industri.',
+    industry: 'Teknologi',
+  };
+
+  accounts.push(sampleCompany);
+  await saveAccounts(accounts);
+  console.log('✅ Sample company account created successfully!');
+  console.log('📧 Email: company@consultjob.com');
+  console.log('🔒 Password: company123');
+  console.log('🏢 Company: PT Teknologi Maju');
+};
 
 export interface RegisterPayload {
   role: Role;
   email: string;
   password: string;
-  firstName: string;
-  lastName: string;
+  firstName: string; // nama depan (jobseeker) atau nama perusahaan (company)
+  lastName?: string; // nama belakang (jobseeker only)
   phone: string;
   address: string;
   city: string;
   postalCode: string;
+  // khusus company
+  website?: string;
+  description?: string;
+  industry?: string;
 }
 
 export const register = async (payload: RegisterPayload): Promise<{ error?: string }> => {
@@ -66,12 +109,15 @@ export const register = async (payload: RegisterPayload): Promise<{ error?: stri
     email: payload.email.trim().toLowerCase(),
     passwordHash: simpleHash(payload.password),
     firstName: payload.firstName.trim(),
-    lastName: payload.lastName.trim(),
+    lastName: payload.lastName?.trim() || '',
     phone: payload.phone.trim(),
     address: payload.address.trim(),
     city: payload.city.trim(),
     postalCode: payload.postalCode.trim(),
     createdAt: Date.now(),
+    ...(payload.website && { website: payload.website.trim() }),
+    ...(payload.description && { description: payload.description.trim() }),
+    ...(payload.industry && { industry: payload.industry.trim() }),
   };
 
   await saveAccounts([...accounts, user]);

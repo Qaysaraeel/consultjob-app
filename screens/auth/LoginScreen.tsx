@@ -40,7 +40,12 @@ export default function LoginScreen() {
       return;
     }
     await seedDemoJobs();
-    router.replace('/(main)');
+    // Route based on user role
+    if (result.user?.role === 'company') {
+      router.replace('/company/dashboard');
+    } else {
+      router.replace('/(main)');
+    }
   };
 
   return (
@@ -89,6 +94,24 @@ export default function LoginScreen() {
         </View>
 
         <AppButton title="Masuk" onPress={handleLogin} loading={loading} />
+
+        {/* Sample Account Button */}
+        <TouchableOpacity
+          style={styles.sampleBtn}
+          onPress={async () => {
+            const { createSampleCompanyAccount } = await import('../../storage/auth');
+            const { createSampleJobs, createSampleApplications } = await import('../../storage/company');
+            await createSampleCompanyAccount();
+            await createSampleJobs();
+            await createSampleApplications();
+            Alert.alert(
+              'Berhasil!',
+              'Akun sample perusahaan lengkap telah dibuat:\n\n📧 Email: company@consultjob.com\n🔒 Password: company123\n🏢 Company: PT Teknologi Maju\n💼 3 Lowongan Kerja\n👥 5 Pelamar Sample'
+            );
+          }}
+        >
+          <Text style={styles.sampleBtnText}>Buat Akun Sample Perusahaan</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Register link */}
@@ -96,6 +119,14 @@ export default function LoginScreen() {
         <Text style={styles.registerText}>Belum punya akun? </Text>
         <TouchableOpacity onPress={() => router.push('/auth/register')}>
           <Text style={styles.registerLink}>Daftar Sekarang</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Company register link */}
+      <View style={styles.registerRow}>
+        <Text style={styles.registerText}>Perusahaan? </Text>
+        <TouchableOpacity onPress={() => router.push('/auth/company-register')}>
+          <Text style={styles.registerLink}>Daftar sebagai Perusahaan</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -130,5 +161,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginTop: 20,
   },
   registerText: { fontSize: 14, color: '#666' },
-  registerLink: { fontSize: 14, color: '#0a7ea4', fontWeight: '700' },
-});
+  registerLink: { fontSize: 14, color: '#0a7ea4', fontWeight: '700' },  sampleBtn: {
+    marginTop: 16, padding: 12, backgroundColor: '#28a745',
+    borderRadius: 8, alignItems: 'center',
+  },
+  sampleBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },});

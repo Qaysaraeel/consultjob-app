@@ -23,8 +23,8 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!validate()) return;
-    const user = { id: Date.now().toString(), name: name.trim(), email: email.trim(), role };
-    await saveUser(user);
+    // const user = { id: Date.now().toString(), name: name.trim(), email: email.trim(), role };
+    // await saveUser(user);
     await seedDemoJobs();
     if (role === 'company') {
       router.replace('/company/dashboard');

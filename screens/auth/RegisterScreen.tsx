@@ -84,7 +84,13 @@ export default function RegisterScreen() {
             <TouchableOpacity
               key={r}
               style={[styles.roleBtn, role === r && styles.roleActive]}
-              onPress={() => setRole(r)}
+              onPress={() => {
+                if (r === 'company') {
+                  router.replace('/auth/company-register');
+                } else {
+                  setRole(r);
+                }
+              }}
             >
               <Ionicons
                 name={r === 'jobseeker' ? 'person' : 'briefcase'}

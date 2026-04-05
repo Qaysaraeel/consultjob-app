@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { getJobs, Job } from '../../storage/jobs';
-import { getCV } from '../../storage/cv';
+import { getFullCV } from '../../storage/cv';
 import { matchCVToJob, MatchResult } from '../../services/matching';
 import AppButton from '../../components/AppButton';
 
@@ -15,7 +15,7 @@ export default function ResultScreen() {
 
   useEffect(() => {
     (async () => {
-      const [jobs, cv] = await Promise.all([getJobs(), getCV()]);
+      const [jobs, cv] = await Promise.all([getJobs(), getFullCV()]);
       const found = jobs.find(j => j.id === jobId);
       if (found && cv) {
         setJob(found);

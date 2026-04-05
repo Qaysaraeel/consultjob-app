@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { getCV } from '../../storage/cv';
+import { getFullCV } from '../../storage/cv';
 import { View, ActivityIndicator } from 'react-native';
 
 export default function CheckCVPage() {
   const router = useRouter();
 
   useEffect(() => {
-    getCV().then(cv => {
+    getFullCV().then(cv => {
       router.replace(cv ? '/jobseeker/jobs' : '/jobseeker/cv-builder');
     });
   }, []);

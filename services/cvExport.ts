@@ -1,6 +1,6 @@
 import { Share, Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
-import { Document, Packer, Paragraph, TextRun, Table, TableCell, TableRow, HeadingLevel, UnorderedList, ListItem, AlignmentType, convertInchesToTwip } from 'docx';
+import { Document, Packer, Paragraph, TextRun, Table, TableCell, TableRow, HeadingLevel, AlignmentType, convertInchesToTwip } from 'docx';
 import { FullCV } from '../types/cv';
 
 const formatDate = (d: string) => {
@@ -189,10 +189,14 @@ export const generateCVDocx = (cv: FullCV) => {
   // Header
   sections.push(
     new Paragraph({
-      text: fullName,
+      children: [
+        new TextRun({
+          text: fullName,
+          bold: true,
+          size: 32,
+        }),
+      ],
       heading: HeadingLevel.HEADING_1,
-      bold: true,
-      size: 32,
       spacing: { after: 100 },
       alignment: AlignmentType.CENTER,
     })
@@ -201,10 +205,14 @@ export const generateCVDocx = (cv: FullCV) => {
   if (p.desiredPosition) {
     sections.push(
       new Paragraph({
-        text: p.desiredPosition,
-        size: 24,
-        color: '0a7ea4',
-        bold: true,
+        children: [
+          new TextRun({
+            text: p.desiredPosition,
+            size: 24,
+            color: '0a7ea4',
+            bold: true,
+          }),
+        ],
         spacing: { after: 200 },
         alignment: AlignmentType.CENTER,
       })
@@ -222,8 +230,12 @@ export const generateCVDocx = (cv: FullCV) => {
   if (contacts.length > 0) {
     sections.push(
       new Paragraph({
-        text: contacts.join('  |  '),
-        size: 20,
+        children: [
+          new TextRun({
+            text: contacts.join('  |  '),
+            size: 20,
+          }),
+        ],
         alignment: AlignmentType.CENTER,
         spacing: { after: 300 },
       })
@@ -234,10 +246,14 @@ export const generateCVDocx = (cv: FullCV) => {
   if (e.profile) {
     sections.push(
       new Paragraph({
-        text: 'PROFIL',
+        children: [
+          new TextRun({
+            text: 'PROFIL',
+            bold: true,
+            size: 24,
+          }),
+        ],
         heading: HeadingLevel.HEADING_2,
-        bold: true,
-        size: 24,
         spacing: { before: 200, after: 100 },
         border: { bottom: { color: '0a7ea4', space: 1, style: 'single', size: 12 } },
       })

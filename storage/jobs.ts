@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { JobPosting } from '../types/company';
 
+// Legacy interface for backward compatibility
 export interface Job {
   id: string;
   companyId: string;
@@ -11,6 +13,38 @@ export interface Job {
 }
 
 const KEY = 'jobs_list';
+
+// Convert JobPosting to legacy Job format for compatibility
+const jobPostingToJob = (jp: JobPosting): Job => ({
+  id: jp.id,
+  companyId: jp.companyId,
+  companyName: jp.companyName,
+  title: jp.title,
+  description: jp.description,
+  requiredSkills: jp.requiredSkills,
+  createdAt: jp.createdAt,
+});
+
+// Convert legacy Job to JobPosting
+const jobToJobPosting = (job: Job): JobPosting => ({
+  id: job.id,
+  companyId: job.companyId,
+  companyName: job.companyName,
+  title: job.title,
+  location: 'Jakarta', // default
+  type: 'Full-time' as const,
+  description: job.description,
+  requiredSkills: job.requiredSkills,
+  optionalSkills: [],
+  experienceMin: 'Fresh Graduate',
+  educationMin: 'SMA/SMK',
+  salaryRange: undefined,
+  deadline: undefined,
+  benefits: [],
+  status: 'active' as const,
+  createdAt: job.createdAt,
+  updatedAt: job.createdAt,
+});
 
 export const saveJob = async (job: Job) => {
   const jobs = await getJobs();

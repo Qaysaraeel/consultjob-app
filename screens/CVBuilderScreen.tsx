@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import AppInput from '../components/AppInput';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AppButton from '../components/AppButton';
+import AppInput from '../components/AppInput';
 import { saveCV } from '../storage/cv';
 
 export default function CVBuilderScreen() {

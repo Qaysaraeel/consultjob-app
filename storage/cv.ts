@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FullCV } from '../types/cv';
 
-export type { FullCV };
+export type { FullCV, CV };
 
 const CV_LIST_KEY = 'cv_list';
 const LEGACY_KEY  = 'user_cv';
@@ -50,8 +50,7 @@ const syncLegacy = async (cv: FullCV) => {
   await AsyncStorage.setItem(LEGACY_KEY, JSON.stringify(legacy));
 };
 
-// ── Legacy ────────────────────────────────────────────────────────────────────
-
+// Backward compat — simpan CV sederhana
 export interface CV {
   fullName: string;
   skills: string[];
@@ -60,7 +59,57 @@ export interface CV {
   projects: string;
 }
 
-export const clearAllCV = async (): Promise<void> => {
-  await AsyncStorage.removeItem(CV_LIST_KEY);
-  await AsyncStorage.removeItem(LEGACY_KEY);
+export const saveCV = async (cv: CV): Promise<void> => {
+  const fullCV: FullCV = {
+    id: 'legacy-cv',
+    personal: {
+      language: 'id',
+      photo: '',
+      firstName: cv.fullName.split(' ')[0] || '',
+      lastName: cv.fullName.split(' ').slice(1).join(' ') || '',
+      desiredPosition: '',
+      email: '',
+      phone: '',
+      address: '',
+      postalCode: '',
+      city: '',
+      birthDate: '',
+      birthPlace: '',
+      gender: '',
+      nationality: '',
+      maritalStatus: '',
+      linkedin: '',
+      website: '',
+    },
+    experience: {
+      summary: cv.experience,
+      workExperiences: [],
+      educations: [{
+        id: 'legacy-edu',
+        degree: cv.education,
+        city: '',
+        school: '',
+        startDate: '',
+        endDate: '',
+        description: '',
+      }],
+      skills: cv.skills.map((name, index) => ({
+        id: `skill-${index}`,
+        name,
+        level: 'Intermediate' as const,
+      })),
+      certificates: cv.projects ? [{
+        id: 'legacy-cert',
+        name: cv.projects,
+        issuer: '',
+        issueDate: '',
+        expiryDate: '',
+        credentialId: '',
+        credentialUrl: '',
+      }] : [],
+    },
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  await saveFullCV(fullCV);
 };

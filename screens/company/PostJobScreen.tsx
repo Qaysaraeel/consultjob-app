@@ -36,7 +36,7 @@ export default function PostJobScreen() {
     await saveJob({
       id: Date.now().toString(),
       companyId: user?.id ?? '',
-      companyName: user?.name ?? '',
+      companyName: user?.firstName ?? '',
       title: title.trim(),
       description: description.trim(),
       requiredSkills,
